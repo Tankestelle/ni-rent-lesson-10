@@ -32,6 +32,13 @@ class Manager:
         bills (List[Bill]): List of apartment utility and rent bills.
         tenants_blacklist (List[TenantBlacklistEntry]): List of blacklisted tenants.
         apartment_events (List[ApartmentEvent]): List of reported apartment issues or events.
+
+    Example
+    -------
+        >>> params = Parameters()
+        >>> manager = Manager(params)
+        >>> manager.get_apartment("apart-polanka").name
+        'Polanka'
     """
 
     def __init__(self, parameters: Parameters):
@@ -40,6 +47,12 @@ class Manager:
         Args
         ----
             parameters (Parameters): Configuration parameters with file paths and limits.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> isinstance(manager.apartments, dict)
+            True
         """
         self.parameters = parameters
 
@@ -53,7 +66,15 @@ class Manager:
         self.load_data()
 
     def load_data(self):
-        """Load data from JSON files specified in the parameters."""
+        """Load data from JSON files specified in the parameters.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.load_data()
+            >>> len(manager.tenants)
+            3
+        """
         self.apartments = Apartment.from_json_file(self.parameters.apartments_json_path)
         self.tenants = Tenant.from_json_file(self.parameters.tenants_json_path)
         self.transfers = Transfer.from_json_file(self.parameters.transfers_json_path)
@@ -63,7 +84,15 @@ class Manager:
         )
 
     def load_additional_data(self):
-        """Load additional data such as apartment events from JSON files."""
+        """Load additional data such as apartment events from JSON files.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.load_additional_data()
+            >>> len(manager.apartment_events)
+            3
+        """
         self.apartment_events = ApartmentEvent.from_json_file(
             self.parameters.apartment_events_json_path
         )
@@ -81,6 +110,13 @@ class Manager:
         Returns
         -------
             List[ApartmentEvent]: Matching apartment events.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.load_additional_data()
+            >>> len(manager.generate_apartment_events_report("apart-polanka"))
+            3
         """
         if apartment_key not in self.apartments:
             raise ValueError("Apartment key does not exist")
@@ -97,6 +133,12 @@ class Manager:
         Returns
         -------
             bool: True if every tenant points to an existing apartment, False otherwise.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.check_tenants_apartment_keys()
+            True
         """
         for tenant in self.tenants.values():
             if tenant.apartment not in self.apartments:
@@ -113,6 +155,13 @@ class Manager:
         Returns
         -------
             Apartment | None: Matching apartment instance or None if not found.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> apt = manager.get_apartment("apart-polanka")
+            >>> apt.area_m2
+            65
         """
         return self.apartments.get(apartment_key, None)
 
@@ -130,6 +179,12 @@ class Manager:
         Returns
         -------
             float | None: Sum of matching bills in PLN, or None if apartment does not exist.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.get_apartment_costs("apart-polanka", year=2025, month=1)
+            910.0
         """
         if month is not None and (month < 1 or month > 12):
             raise ValueError("Month must be between 1 and 12")
@@ -159,6 +214,13 @@ class Manager:
         Returns
         -------
             ApartmentSettlement | None: Settlement summary for the apartment, or None if missing.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> settlement = manager.get_settlement("apart-polanka", 2025, 1)
+            >>> settlement.total_due_pln
+            910.0
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -188,6 +250,14 @@ class Manager:
         Returns
         -------
             List[TenantSettlement] | None: Per-tenant settlement list, or None if apartment is missing.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> settlement = manager.get_settlement("apart-polanka", 2025, 1)
+            >>> items = manager.create_tenants_settlements(settlement)
+            >>> len(items)
+            3
         """
         if apartment_settlement.month < 1 or apartment_settlement.month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -225,6 +295,12 @@ class Manager:
         Returns
         -------
             List[str]: Names of tenants whose transfers are lower than their due share.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.get_debtors("apart-polanka", 2025, 1)
+            []
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -262,6 +338,12 @@ class Manager:
         Returns
         -------
             float: Rounded tax amount in PLN.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.calculate_tax(year=2025, month=1, tax_rate=0.085)
+            638.0
         """
         total_income = sum(
             transfer.amount_pln
@@ -276,6 +358,12 @@ class Manager:
         Returns
         -------
             float: Difference between received deposit transfers and expected deposits in PLN.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.check_deposits()
+            -8700.0
         """
         total_deposits = 0.0
         total_due = 0.0
@@ -300,6 +388,12 @@ class Manager:
         Returns
         -------
             float: The annual balance.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.get_annual_balance(year=2025)
+            6490.0
         """
         total_income = sum(
             transfer.amount_pln
@@ -323,6 +417,12 @@ class Manager:
         Returns
         -------
             bool: True if at least one bill matches the filters, False otherwise.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.has_any_bills("apart-polanka", 2025, 1)
+            True
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -342,6 +442,12 @@ class Manager:
         Returns
         -------
             bool: True if all transfers are within allowed min/max bounds, False otherwise.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.check_transfers_amount_range()
+            True
         """
         for transfer in self.transfers:
             if (
@@ -361,6 +467,12 @@ class Manager:
         Returns
         -------
             bool: True if the tenant appears on the blacklist, False otherwise.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.check_tenant_blacklist("Jan Nowak")
+            True
         """
         return any(
             entry for entry in self.tenants_blacklist if entry.tenant == tenant_name
@@ -372,6 +484,12 @@ class Manager:
         Returns
         -------
             bool: True if all transfers reference known tenants within contract years, False otherwise.
+
+        Example
+        -------
+            >>> manager = Manager(Parameters())
+            >>> manager.check_transfers_tenant()
+            True
         """
         for transfer in self.transfers:
             if transfer.tenant not in self.tenants:

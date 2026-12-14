@@ -22,6 +22,12 @@ class Parameters(BaseModel):
         apartment_events_json_path (str): Path to apartment events JSON file.
         max_transfer_pln (float): Maximum allowed positive transfer amount in PLN.
         max_refund_pln (float): Maximum allowed refund magnitude in PLN.
+
+    Example
+    -------
+        >>> params = Parameters(max_transfer_pln=5000.0)
+        >>> params.max_transfer_pln
+        5000.0
     """
 
     apartments_json_path: str = "data/apartments.json"
@@ -43,6 +49,12 @@ class Room(BaseModel):
     ----------
         name (str): Display name of the room.
         area_m2 (float): Room floor area in square meters.
+
+    Example
+    -------
+        >>> room = Room(name="Bigger Room", area_m2=20.0)
+        >>> room.area_m2
+        20.0
     """
 
     name: str
@@ -60,6 +72,12 @@ class Apartment(BaseModel):
         location (str): Street address or location description.
         area_m2 (float): Total apartment area in square meters.
         rooms (Dict[str, Room]): Dictionary of rooms mapped by room key.
+
+    Example
+    -------
+        >>> apartments = Apartment.from_json_file("data/apartments.json")
+        >>> apartments["apart-polanka"].name
+        'Polanka'
     """
 
     key: str
@@ -79,6 +97,12 @@ class Apartment(BaseModel):
         Returns
         -------
             Dict[str, Apartment]: Mapping from apartment key to Apartment model.
+
+        Example
+        -------
+            >>> data = Apartment.from_json_file("data/apartments.json")
+            >>> "apart-polanka" in data
+            True
         """
         data = None
         with open(file_path, "r", encoding="utf-8") as file:
@@ -100,6 +124,12 @@ class Tenant(BaseModel):
         deposit_pln (float): Security deposit amount in PLN.
         date_agreement_from (str): Rental agreement start date (YYYY-MM-DD).
         date_agreement_to (str): Rental agreement end date (YYYY-MM-DD).
+
+    Example
+    -------
+        >>> tenants = Tenant.from_json_file("data/tenants.json")
+        >>> tenants["tenant-1"].name
+        'Jan Nowak'
     """
 
     name: str
@@ -121,6 +151,12 @@ class Tenant(BaseModel):
         Returns
         -------
             Dict[str, Tenant]: Mapping from tenant key to Tenant model.
+
+        Example
+        -------
+            >>> tenants = Tenant.from_json_file("data/tenants.json")
+            >>> len(tenants)
+            3
         """
         data = None
         with open(file_path, "r", encoding="utf-8") as file:
@@ -137,6 +173,12 @@ class TenantBlacklistEntry(BaseModel):
     ----------
         tenant (str): Name of the blacklisted tenant.
         reason (str): Reason for blacklisting.
+
+    Example
+    -------
+        >>> entries = TenantBlacklistEntry.from_json_file("data/tenants_blacklist.json")
+        >>> entries[0].tenant
+        'Jan Nowak'
     """
 
     tenant: str
@@ -153,6 +195,12 @@ class TenantBlacklistEntry(BaseModel):
         Returns
         -------
             List[TenantBlacklistEntry]: List of parsed blacklist entries.
+
+        Example
+        -------
+            >>> entries = TenantBlacklistEntry.from_json_file("data/tenants_blacklist.json")
+            >>> len(entries)
+            1
         """
         data = None
         with open(file_path, "r", encoding="utf-8") as file:
@@ -173,6 +221,12 @@ class Transfer(BaseModel):
         settlement_month (int | None): Settlement month (1-12) assigned to the transfer.
         tenant (str): Tenant key making the transfer.
         type (str | None): Optional transaction type (for example ``"deposit"``).
+
+    Example
+    -------
+        >>> transfers = Transfer.from_json_file("data/transfers.json")
+        >>> transfers[0].amount_pln
+        2500.0
     """
 
     amount_pln: float
@@ -193,6 +247,12 @@ class Transfer(BaseModel):
         Returns
         -------
             List[Transfer]: List of parsed Transfer instances.
+
+        Example
+        -------
+            >>> transfers = Transfer.from_json_file("data/transfers.json")
+            >>> len(transfers)
+            3
         """
         data = None
         with open(file_path, "r", encoding="utf-8") as file:
@@ -213,6 +273,12 @@ class Bill(BaseModel):
         settlement_year (int): Settlement year.
         settlement_month (int): Settlement month (1-12).
         type (str): Bill category (for example ``"rent"``, ``"electricity"``, ``"water"``).
+
+    Example
+    -------
+        >>> bills = Bill.from_json_file("data/bills.json")
+        >>> bills[0].type
+        'rent'
     """
 
     amount_pln: float
@@ -233,6 +299,12 @@ class Bill(BaseModel):
         Returns
         -------
             List[Bill]: List of parsed Bill instances.
+
+        Example
+        -------
+            >>> bills = Bill.from_json_file("data/bills.json")
+            >>> len(bills)
+            3
         """
         data = None
         with open(file_path, "r", encoding="utf-8") as file:
@@ -255,6 +327,18 @@ class ApartmentSettlement(BaseModel):
         total_due_pln (float): Total amount due for the settlement period in PLN.
         total_transfers_pln (float): Total amount transferred in PLN.
         balance_pln (float): Resulting balance in PLN.
+
+    Example
+    -------
+        >>> s = ApartmentSettlement(
+        ...     key="apart-polanka-2025-1",
+        ...     apartment="apart-polanka",
+        ...     month=1,
+        ...     year=2025,
+        ...     total_due_pln=910.0,
+        ... )
+        >>> s.total_due_pln
+        910.0
     """
 
     key: str
@@ -280,6 +364,18 @@ class TenantSettlement(BaseModel):
         total_due_pln (float): Tenant share of the settlement in PLN.
         total_transfers_pln (float): Total transfers paid by the tenant in PLN.
         balance_pln (float): Resulting balance for the tenant in PLN.
+
+    Example
+    -------
+        >>> ts = TenantSettlement(
+        ...     tenant="Jan Nowak",
+        ...     apartment_settlement="apart-polanka-2025-1",
+        ...     month=1,
+        ...     year=2025,
+        ...     total_due_pln=303.33,
+        ... )
+        >>> ts.tenant
+        'Jan Nowak'
     """
 
     tenant: str
@@ -303,6 +399,12 @@ class ApartmentEvent(BaseModel):
         tenant (str | None): Optional tenant key linked to the event.
         description (str): Description of the event or issue.
         solved (bool): Whether the issue has been resolved.
+
+    Example
+    -------
+        >>> events = ApartmentEvent.from_json_file("data/apartment_events.json")
+        >>> events[0].amount_pln
+        10.0
     """
 
     date: str
@@ -323,6 +425,12 @@ class ApartmentEvent(BaseModel):
         Returns
         -------
             List[ApartmentEvent]: List of parsed ApartmentEvent instances.
+
+        Example
+        -------
+            >>> events = ApartmentEvent.from_json_file("data/apartment_events.json")
+            >>> len(events)
+            3
         """
         data = None
         with open(file_path, "r", encoding="utf-8") as file:
